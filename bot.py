@@ -85,11 +85,25 @@ async def cmd_maintenance(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 
 
 async def cmd_sondage(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """/sondage — Envoie un sondage natif Telegram dans le canal."""
+    """/sondage Question ? | Option 1 | Option 2 | Option 3"""
+    if context.args:
+        texte = " ".join(context.args)
+        parties = [p.strip() for p in texte.split("|")]
+        if len(parties) < 3:
+            await update.message.reply_text(
+                "⚠️ Format : /sondage Question ? | Option 1 | Option 2 | Option 3"
+            )
+            return
+        question = parties[0]
+        options  = parties[1:]
+    else:
+        question = POLL["question"]
+        options  = POLL["options"]
+
     await context.bot.send_poll(
         chat_id=CHANNEL_ID,
-        question=POLL["question"],
-        options=POLL["options"],
+        question=question,
+        options=options,
         is_anonymous=True,
         type=Poll.REGULAR,
     )
